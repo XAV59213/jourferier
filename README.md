@@ -263,6 +263,12 @@ Cette option s’appuie sur le code de subdivision officiel de la bibliothèque 
 - 💡 **Proposer une amélioration** : Pull Request bienvenue !
 - ☕ **Soutenir le projet** : [Buy Me a Coffee](https://www.buymeacoffee.com/xav59213) 
 
+## 🌐 Plus de contenus
+
+Guides, tests produits et actualités Home Assistant sur ma vitrine : [Forum Domotique – vitrine de XAV59213](https://xav59213.github.io/forumdomotique/)
+
+Fiche de l'intégration sur la vitrine : [Jour Férié – capteur de jours fériés](https://xav59213.github.io/forumdomotique/sujets/194-integration-ha-jour-ferie-capteur-de-jours-feries/messages.html)
+
 ---
 
 > 🇫🇷 **Un composant simple, pratique et festif pour ne jamais rater un jour férié en France !**

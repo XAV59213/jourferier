@@ -27,6 +27,10 @@ Affichez si **aujourd’hui ou demain est un jour férié** via des capteurs et 
 
 ---
 
+## 📸 Aperçu
+
+![Carte Lovelace Jour Férié dans Home Assistant](docs/images/apercu-carte-jour-ferie.png)
+
 ## 📦 Fonctionnalités
 
 - 🗓️ **Capteur `sensor.jour_ferie`**

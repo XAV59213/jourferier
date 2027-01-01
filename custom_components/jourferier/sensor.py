@@ -1,35 +1,59 @@
 """Capteur pour afficher si aujourd'hui est un jour férié."""
+from __future__ import annotations
+
 import logging
-from datetime import date
+
 from homeassistant.components.sensor import SensorEntity
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.util import dt as dt_util
+
 from .const import (
-    SENSOR_NAME, SENSOR_UNIQUE_ID,
-    ATTR_HOLIDAY_NAME, ATTR_DATE, ATTR_NEXT_HOLIDAY, ATTR_DAYS_UNTIL,
-    ATTR_PROCHAIN_PONT_POTENTIEL, get_device_info, get_holidays,
-    get_next_potential_bridge, holiday_settings_from_entry,
+    ATTR_DATE,
+    ATTR_DAYS_UNTIL,
+    ATTR_HOLIDAY_NAME,
+    ATTR_NEXT_HOLIDAY,
+    ATTR_PROCHAIN_PONT_POTENTIEL,
+    SENSOR_NAME,
+    SENSOR_UNIQUE_ID,
+    get_device_info,
+    get_holidays,
+    get_next_potential_bridge,
+    holiday_settings_from_entry,
 )
 
 _LOGGER = logging.getLogger(__name__)
 
-async def async_setup_entry(hass, entry, async_add_entities):
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    """Configurer la plateforme sensor."""
     async_add_entities([JourFerieSensor(entry)])
 
+
 class JourFerieSensor(SensorEntity):
-    def __init__(self, entry):
+    """Capteur principal indiquant le jour férié du jour et le prochain."""
+
+    def __init__(self, entry: ConfigEntry) -> None:
         self._entry = entry
         self._attr_name = SENSOR_NAME
         self._attr_unique_id = SENSOR_UNIQUE_ID
         self._attr_icon = "mdi:calendar-star"
-        self._state = None
-        self._attributes = {}
+        self._attr_native_value: str | None = None
+        self._attr_extra_state_attributes: dict[str, object] = {}
         self._attr_device_info = get_device_info()
 
-    def update(self):
-        today = date.today()
+    def update(self) -> None:
+        """Mettre à jour l'état et les attributs du capteur."""
+        today = dt_util.now().date()
         settings = holiday_settings_from_entry(self._entry)
         holidays = get_holidays(today.year, **settings)
         today_holiday = holidays.get(today)
-        self._state = today_holiday if today_holiday else "aucun"
+        self._attr_native_value = today_holiday if today_holiday else "aucun"
 
         # Inclure aussi l'année suivante pour calcul anticipé
         all_holidays = {**holidays, **get_holidays(today.year + 1, **settings)}
@@ -43,8 +67,8 @@ class JourFerieSensor(SensorEntity):
 
         next_potential_bridge = get_next_potential_bridge(today, **settings)
 
-        self._attributes = {
-            ATTR_HOLIDAY_NAME: self._state,
+        self._attr_extra_state_attributes = {
+            ATTR_HOLIDAY_NAME: self._attr_native_value,
             ATTR_DATE: today.strftime("%d:%m"),
             ATTR_NEXT_HOLIDAY: next_holiday,
             ATTR_DAYS_UNTIL: days_until,
@@ -54,11 +78,3 @@ class JourFerieSensor(SensorEntity):
                 else "aucun"
             ),
         }
-
-    @property
-    def state(self):
-        return self._state
-
-    @property
-    def extra_state_attributes(self):
-        return self._attributes

@@ -1,12 +1,21 @@
 """Capteur de calendrier pour les jours fériés."""
+from __future__ import annotations
+
 import logging
-from datetime import datetime, date
+from datetime import datetime
+
 from homeassistant.components.calendar import CalendarEntity, CalendarEvent
-from homeassistant.core import HomeAssistant
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
-from .const import DOMAIN, get_holidays, HOLIDAY_DESCRIPTIONS, holiday_settings_from_entry
+
+from .const import (
+    HOLIDAY_DESCRIPTIONS,
+    get_device_info,
+    get_holidays,
+    holiday_settings_from_entry,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -20,8 +29,8 @@ async def async_setup_entry(
     try:
         async_add_entities([JourFerieCalendar(config_entry)], update_before_add=False)
         _LOGGER.info("Entité calendrier ajoutée avec succès")
-    except Exception as e:
-        _LOGGER.exception("Erreur lors de la configuration de la plateforme calendrier : %s", e)
+    except Exception:
+        _LOGGER.exception("Erreur lors de la configuration de la plateforme calendrier")
         raise
 
 class JourFerieCalendar(CalendarEntity):
@@ -33,11 +42,7 @@ class JourFerieCalendar(CalendarEntity):
         self._config_entry = config_entry
         self._attr_name = "Calendrier des Jours Fériés"
         self._attr_unique_id = "calendrier_des_jours_feries"
-        self._attr_device_info = {
-            "identifiers": {(DOMAIN, "jourferier")},
-            "name": "Jour Férié",
-            "manufacturer": "xav59213",
-        }
+        self._attr_device_info = get_device_info()
 
     def _generate_events_for_years(self, start_year: int, end_year: int) -> list[CalendarEvent]:
         """Générer les événements pour une plage d'années."""
@@ -47,7 +52,9 @@ class JourFerieCalendar(CalendarEntity):
             for holiday_date, name in holidays.items():
                 try:
                     event_date = datetime.combine(
-                        holiday_date, datetime.min.time(), tzinfo=dt_util.DEFAULT_TIME_ZONE
+                        holiday_date,
+                        datetime.min.time(),
+                        tzinfo=dt_util.get_default_time_zone(),
                     )
                     description = HOLIDAY_DESCRIPTIONS.get(name, "")
                     events.append(
@@ -58,7 +65,7 @@ class JourFerieCalendar(CalendarEntity):
                             end=event_date.replace(hour=23, minute=59),
                         )
                     )
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001
                     _LOGGER.error("Erreur lors de la création de l'événement %s : %s", name, e)
         return sorted(events, key=lambda x: x.start)
 
@@ -76,15 +83,21 @@ class JourFerieCalendar(CalendarEntity):
                 return ev
         return None
 
-    async def async_get_events(self, hass, start_date, end_date) -> list[CalendarEvent]:
+    async def async_get_events(
+        self,
+        hass: HomeAssistant,
+        start_date: datetime,
+        end_date: datetime,
+    ) -> list[CalendarEvent]:
         """Retourner les événements entre deux dates."""
-        # Convertir en date si nécessaire
-        if isinstance(start_date, datetime):
-            start_date = start_date.date()
-        if isinstance(end_date, datetime):
-            end_date = end_date.date()
+        start = start_date.date()
+        end = end_date.date()
 
-        start_year = start_date.year
-        end_year = end_date.year
-        events = self._generate_events_for_years(start_year, end_year)
-        return [e for e in events if start_date <= e.start.date() <= end_date]
+        events = self._generate_events_for_years(start.year, end.year)
+        return [
+            event
+            for event in events
+            if start
+            <= (event.start.date() if isinstance(event.start, datetime) else event.start)
+            <= end
+        ]

@@ -1,9 +1,11 @@
 """Composant Jour Férié pour Home Assistant."""
 import logging
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
+
 from .const import CONF_COUNTRY, CONF_LANGUAGE, DEFAULT_COUNTRY, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -51,7 +53,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         try:
             await JSModuleRegistration(hass).async_register()
             domain_data["frontend_registered"] = True
-        except Exception:  # noqa: BLE001
+        except Exception:
             _LOGGER.exception("Échec d'enregistrement de la carte Lovelace")
     try:
         _LOGGER.debug("Chargement des plateformes : %s", ", ".join(PLATFORMS))

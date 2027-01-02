@@ -12,6 +12,7 @@ from homeassistant.helpers.selector import (
     CountrySelectorConfig,
     LanguageSelector,
     LanguageSelectorConfig,
+    SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
@@ -63,7 +64,13 @@ def _details_schema(
     """Schéma de la 2e étape (subdivision, langue, Alsace-Moselle si FR)."""
     schema: dict[Any, Any] = {}
     if options := get_subdivision_options(country):
-        selector_options = [{"value": "", "label": "—"}] + options
+        selector_options: list[SelectOptionDict] = [
+            SelectOptionDict(value="", label="—"),
+            *(
+                SelectOptionDict(value=item["value"], label=item["label"])
+                for item in options
+            ),
+        ]
         default_subdiv = subdiv if subdiv in {item["value"] for item in options} else ""
         schema[
             vol.Optional(CONF_SUBDIVISION, default=default_subdiv)

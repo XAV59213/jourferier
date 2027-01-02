@@ -4,12 +4,26 @@ from __future__ import annotations
 from datetime import timedelta
 
 from homeassistant.components.binary_sensor import BinarySensorEntity
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .const import ATTR_DATE, ATTR_HOLIDAY_NAME, DOMAIN, get_device_info, get_holidays, holiday_settings_from_entry
+from .const import (
+    ATTR_DATE,
+    ATTR_HOLIDAY_NAME,
+    DOMAIN,
+    get_device_info,
+    get_holidays,
+    holiday_settings_from_entry,
+)
 
 
-async def async_setup_entry(hass, entry, async_add_entities):
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
     """Configurer la plateforme binary_sensor."""
     async_add_entities([EstFerieBinarySensor(entry), DemainFerieBinarySensor(entry)])
 

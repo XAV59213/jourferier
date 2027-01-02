@@ -1,9 +1,14 @@
 """Constantes pour le composant Jour Férié."""
 from __future__ import annotations
 
+import logging
 from datetime import date, timedelta
 from functools import lru_cache
 from typing import Any
+
+from homeassistant.helpers.device_registry import DeviceInfo
+
+_LOGGER = logging.getLogger(__name__)
 
 DOMAIN = "jourferier"
 CONF_ALSACE_MOSELLE = "alsace_moselle"
@@ -77,16 +82,16 @@ FR_SUBDIV_LABELS = {
 }
 
 
-def get_device_info() -> dict:
+def get_device_info() -> DeviceInfo:
     """Infos appareil partagées par toutes les entités."""
-    return {
-        "identifiers": {(DOMAIN, "jourferier")},
-        "name": "Jour Férié",
-        "manufacturer": MANUFACTURER,
-        "model": DEVICE_MODEL,
-        "sw_version": VERSION,
-        "configuration_url": DEVICE_URL,
-    }
+    return DeviceInfo(
+        identifiers={(DOMAIN, "jourferier")},
+        name="Jour Férié",
+        manufacturer=MANUFACTURER,
+        model=DEVICE_MODEL,
+        sw_version=VERSION,
+        configuration_url=DEVICE_URL,
+    )
 
 
 def _import_holidays():
@@ -212,12 +217,12 @@ def alsace_moselle_subdiv() -> str:
         raw = getattr(holidays.country_holidays("FR"), "subdivisions_aliases", None) or {}
         alias_names = set(raw.keys())
         alias_targets = {str(value) for value in raw.values()}
-    except Exception:  # noqa: BLE001
-        pass
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.debug("Impossible de lire subdivisions_aliases : %s", err)
 
     for candidate in ("6AE", "57"):
         if candidate in supported or candidate in alias_targets:
-            return candidate if candidate in supported else candidate
+            return candidate
     for candidate, target in (("Alsace", "6AE"), ("Moselle", "57")):
         if candidate in alias_names and target in supported:
             return target
@@ -263,8 +268,8 @@ def get_subdivision_options(country: str) -> list[dict[str, str]]:
                     label = str(names) if names else ""
                 if label:
                     labels[str(code)] = label
-    except Exception:  # noqa: BLE001
-        pass
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.debug("Impossible de lire get_subdivision_aliases pour %s : %s", country, err)
 
     options: list[dict[str, str]] = []
     seen: set[str] = set()
@@ -348,18 +353,30 @@ def get_next_potential_bridge(
     language: str | None = None,
 ) -> date | None:
     """Retourne la date du prochain jour ouvré entre deux jours de repos."""
-    kwargs = {
-        "alsace_moselle": alsace_moselle,
-        "country": country,
-        "subdiv": subdiv,
-        "language": language,
-    }
     for offset in range(1, 367):
         pont_potentiel = today + timedelta(days=offset)
         if (
-            not is_day_off(pont_potentiel, **kwargs)
-            and is_day_off(pont_potentiel - timedelta(days=1), **kwargs)
-            and is_day_off(pont_potentiel + timedelta(days=1), **kwargs)
+            not is_day_off(
+                pont_potentiel,
+                alsace_moselle,
+                country=country,
+                subdiv=subdiv,
+                language=language,
+            )
+            and is_day_off(
+                pont_potentiel - timedelta(days=1),
+                alsace_moselle,
+                country=country,
+                subdiv=subdiv,
+                language=language,
+            )
+            and is_day_off(
+                pont_potentiel + timedelta(days=1),
+                alsace_moselle,
+                country=country,
+                subdiv=subdiv,
+                language=language,
+            )
         ):
             return pont_potentiel
 

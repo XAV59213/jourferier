@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0 - 2027-01-02
+
+- Merci à @ardillon42 pour sa contribution ([PR #15](https://github.com/XAV59213/jourferier/pull/15)).
+- Correction des usages dépréciés de Home Assistant : utilisation de `_attr_native_value` et `_attr_extra_state_attributes`, de `dt_util.get_default_time_zone()`, d'un `DeviceInfo` typé et de `SelectOptionDict` ; la carte Lovelace est enregistrée avec le chemin en chaîne dans `StaticPathConfig`.
+- Le jour en cours est désormais déterminé selon le fuseau horaire configuré dans Home Assistant.
+- Ajout d'une suite de tests **pytest**.
+- Mise à jour de la dépendance vers `holidays>=0.111`.
+- **Version minimale requise : Home Assistant 2026.12.2**, qui corrige la faille de sécurité critique de la bibliothèque orjson ([mise à jour de sécurité Home Assistant 2026.12.2](https://www.home-assistant.io/blog/2026/12/11/critical-security-update-in-home-assistant-2026-12-2/)).
+
 ## 1.3.1 - 2026-11-20
 
 - README : ajout du bouton **Discuter sur Forum Domotique** et du badge cliquable **GitHub Stars**.

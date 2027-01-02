@@ -1,5 +1,14 @@
 # Changelog
 
+## Non publié
+
+- Anecdotes propres à plusieurs pays : Belgique, Suisse, Luxembourg, Monaco, Allemagne, Autriche, Espagne, Portugal, Italie, Pays-Bas, Irlande, États-Unis, Canada, Maroc, Tunisie, Algérie, Sénégal et Côte d'Ivoire. Chaque anecdote est reconnue par le pays et le nom anglais du férié, et sa source est indiquée.
+- Traduction des anecdotes en allemand, espagnol, italien, néerlandais et portugais, en plus du français et de l'anglais. Les anecdotes propres à un pays existent aussi dans la langue de ce pays quand elle fait partie de ces langues.
+- La carte Lovelace accepte `language` : `fr`, `en`, `de`, `es`, `it`, `nl`, `pt`, ou `auto` pour suivre la langue de Home Assistant. Les attributs `anecdote` et `anecdote_en` sont conservés.
+- Option facultative **Pays natal** dans la configuration et les options (aucun par défaut). Le calendrier ajoute alors les fériés du pays natal, avec le drapeau et le code du pays. `sensor.jour_ferie` expose `native_country`, `next_native_holiday`, `next_native_holiday_date` et `next_native_holiday_anecdote`. Les binary sensors restent basés sur le pays de résidence.
+- Migration des entrées vers la version 3 : sans pays natal, rien ne change.
+- Traductions de l'option dans les 7 langues.
+
 ## 1.5.0 - 2027-01-02
 
 - Ajout d'une **anecdote** (origine, histoire, traditions) pour les jours fériés, sur le modèle de Phase de la Lune : les 11 jours fériés français ainsi que le Vendredi Saint et la Saint Étienne d'Alsace-Moselle, puis les fériés communs à de nombreux pays (Nouvel An, Épiphanie, Vendredi saint, Pâques, lundi de Pâques, 1er mai, Ascension, Pentecôte, Assomption, Toussaint, 11 novembre, Noël, 26 décembre…).

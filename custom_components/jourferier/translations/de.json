@@ -14,7 +14,8 @@
         "data": {
           "subdivision": "Untergliederung (optional)",
           "language": "Sprache der Feiertagsnamen",
-          "alsace_moselle": "Feiertage von Alsace-Moselle einbeziehen (Karfreitag und Stephanstag)"
+          "alsace_moselle": "Feiertage von Alsace-Moselle einbeziehen (Karfreitag und Stephanstag)",
+          "native_country": "Heimatland (optional)"
         }
       }
     },
@@ -74,7 +75,8 @@
         "data": {
           "subdivision": "Untergliederung (optional)",
           "language": "Sprache der Feiertagsnamen",
-          "alsace_moselle": "Feiertage von Alsace-Moselle einbeziehen (Karfreitag und Stephanstag)"
+          "alsace_moselle": "Feiertage von Alsace-Moselle einbeziehen (Karfreitag und Stephanstag)",
+          "native_country": "Heimatland (optional)"
         }
       }
     }

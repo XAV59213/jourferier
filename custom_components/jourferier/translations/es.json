@@ -14,7 +14,8 @@
         "data": {
           "subdivision": "Subdivisión (opcional)",
           "language": "Idioma de los nombres de las fiestas",
-          "alsace_moselle": "Incluir los días festivos de Alsace-Moselle (Viernes Santo y San Esteban)"
+          "alsace_moselle": "Incluir los días festivos de Alsace-Moselle (Viernes Santo y San Esteban)",
+          "native_country": "País natal (opcional)"
         }
       }
     },
@@ -74,7 +75,8 @@
         "data": {
           "subdivision": "Subdivisión (opcional)",
           "language": "Idioma de los nombres de las fiestas",
-          "alsace_moselle": "Incluir los días festivos de Alsace-Moselle (Viernes Santo y San Esteban)"
+          "alsace_moselle": "Incluir los días festivos de Alsace-Moselle (Viernes Santo y San Esteban)",
+          "native_country": "País natal (opcional)"
         }
       }
     }

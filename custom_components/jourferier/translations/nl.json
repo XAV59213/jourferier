@@ -14,7 +14,8 @@
         "data": {
           "subdivision": "Onderverdeling (optioneel)",
           "language": "Taal van de feestdagnamen",
-          "alsace_moselle": "Feestdagen van Alsace-Moselle toevoegen (Goede Vrijdag en Sint-Stefanus)"
+          "alsace_moselle": "Feestdagen van Alsace-Moselle toevoegen (Goede Vrijdag en Sint-Stefanus)",
+          "native_country": "Geboorteland (optioneel)"
         }
       }
     },
@@ -74,7 +75,8 @@
         "data": {
           "subdivision": "Onderverdeling (optioneel)",
           "language": "Taal van de feestdagnamen",
-          "alsace_moselle": "Feestdagen van Alsace-Moselle toevoegen (Goede Vrijdag en Sint-Stefanus)"
+          "alsace_moselle": "Feestdagen van Alsace-Moselle toevoegen (Goede Vrijdag en Sint-Stefanus)",
+          "native_country": "Geboorteland (optioneel)"
         }
       }
     }

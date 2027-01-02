@@ -9,7 +9,7 @@ class JourFerieCard extends HTMLElement {
       schema: [
         { name: "entity", required: true, selector: { entity: { filter: { domain: "sensor" } } } },
         { name: "title", selector: { text: {} } },
-        { name: "language", selector: { select: { options: ["fr", "en"] } } },
+        { name: "language", selector: { select: { options: ["auto", "fr", "en", "de", "es", "it", "nl", "pt"] } } },
         { name: "show_anecdote", selector: { boolean: {} } },
       ],
       computeLabel: (s) => ({
@@ -19,6 +19,26 @@ class JourFerieCard extends HTMLElement {
         show_anecdote: "Afficher les anecdotes",
       }[s.name] || s.name),
     };
+  }
+
+  static _lang(config, hass) {
+    const supported = ["fr", "en", "de", "es", "it", "nl", "pt"];
+    let lang = config.language || "fr";
+    if (lang === "auto") {
+      lang = (hass && hass.language) || (hass && hass.locale && hass.locale.language) || "fr";
+    }
+    lang = String(lang).replace("-", "_").split("_")[0].toLowerCase();
+    return supported.includes(lang) ? lang : "en";
+  }
+
+  static _pick(translations, lang, fr, en) {
+    if (translations && typeof translations === "object") {
+      if (translations[lang]) return translations[lang];
+      if (translations.en) return translations.en;
+      if (translations.fr) return translations.fr;
+    }
+    if (lang === "fr") return fr;
+    return en || fr;
   }
 
   static _anecdote(label, text) {
@@ -69,21 +89,30 @@ class JourFerieCard extends HTMLElement {
       const today = NO_HOLIDAY.includes(String(name).toLowerCase())
         ? "Aujourd'hui, pas de jour férié."
         : `Aujourd'hui, c'est <b>${esc(name)}</b>.`;
-      const en = this._config.language === "en";
+      const lang = JourFerieCard._lang(this._config, this._hass);
+      const labels = {
+        fr: ["Le saviez-vous ?", "À propos du prochain jour férié"],
+        en: ["Did you know?", "About the next holiday"],
+        de: ["Schon gewusst?", "Zum nächsten Feiertag"],
+        es: ["¿Sabías que?", "Sobre el próximo festivo"],
+        it: ["Lo sapevi?", "Sul prossimo giorno festivo"],
+        nl: ["Wist je dat?", "Over de volgende feestdag"],
+        pt: ["Sabia que?", "Sobre o próximo feriado"],
+      }[lang];
       const showAnec = this._config.show_anecdote !== false;
       const isHoliday = !NO_HOLIDAY.includes(String(name).toLowerCase());
       let todayAnec = "";
-      const ta = en ? (a.anecdote_en || a.anecdote) : a.anecdote;
+      const ta = JourFerieCard._pick(a.anecdote_translations, lang, a.anecdote, a.anecdote_en);
       if (showAnec && isHoliday && ta) {
-        todayAnec = JourFerieCard._anecdote(en ? "Did you know?" : "Le saviez-vous ?", ta);
+        todayAnec = JourFerieCard._anecdote(labels[0], ta);
       }
       let next = "";
       const n = Number(a.days_until);
       if (a.next_holiday && a.days_until !== undefined && a.days_until !== null && !Number.isNaN(n)) {
         next = `<p>Le prochain jour férié est <b>${esc(a.next_holiday)}</b> dans <b>${n} ${Math.abs(n) <= 1 ? "jour" : "jours"}</b>.</p>`;
-        const na = en ? (a.next_holiday_anecdote_en || a.next_holiday_anecdote) : a.next_holiday_anecdote;
+        const na = JourFerieCard._pick(a.next_holiday_anecdote_translations, lang, a.next_holiday_anecdote, a.next_holiday_anecdote_en);
         if (showAnec && na) {
-          next += JourFerieCard._anecdote(en ? "About the next holiday" : "À propos du prochain jour férié", na);
+          next += JourFerieCard._anecdote(labels[1], na);
         }
       }
       body = `<p>${today}</p>${todayAnec}${next}`;

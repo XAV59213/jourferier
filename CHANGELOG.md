@@ -1,6 +1,6 @@
 # Changelog
 
-## Non publié
+## 1.6.0 - 2027-01-02
 
 - Anecdotes propres à plusieurs pays : Belgique, Suisse, Luxembourg, Monaco, Allemagne, Autriche, Espagne, Portugal, Italie, Pays-Bas, Irlande, États-Unis, Canada, Maroc, Tunisie, Algérie, Sénégal et Côte d'Ivoire. Chaque anecdote est reconnue par le pays et le nom anglais du férié, et sa source est indiquée.
 - Traduction des anecdotes en allemand, espagnol, italien, néerlandais et portugais, en plus du français et de l'anglais. Les anecdotes propres à un pays existent aussi dans la langue de ce pays quand elle fait partie de ces langues.

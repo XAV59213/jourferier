@@ -282,7 +282,7 @@ Cette option s’appuie sur le code de subdivision officiel de la bibliothèque 
 | **Propriétaire**  | [@XAV59213](https://github.com/XAV59213) |
 | **Code source**   | [GitHub](https://github.com/XAV59213/jourferier) |
 | **Suivi bugs**    | [Issues](https://github.com/XAV59213/jourferier/issues) |
-| **Version**       | `1.4.0`                            |
+| **Version**       | `1.5.0`                            |
 | **Compatibilité** | Home Assistant ≥ `2026.12.2`       |
 | **Dépendances**   | `holidays>=0.111` (déjà utilisée par Home Assistant) |
 

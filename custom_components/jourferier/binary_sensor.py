@@ -9,7 +9,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
+from .anecdotes import anecdote_settings, get_anecdote
 from .const import (
+    ATTR_ANECDOTE,
+    ATTR_ANECDOTE_EN,
     ATTR_DATE,
     ATTR_HOLIDAY_NAME,
     DOMAIN,
@@ -42,11 +45,19 @@ class _HolidayBinarySensor(BinarySensorEntity):
 
     def update(self) -> None:
         target = dt_util.now().date() + timedelta(days=self._offset_days)
-        holidays = get_holidays(target.year, **holiday_settings_from_entry(self._entry))
+        settings = holiday_settings_from_entry(self._entry)
+        holidays = get_holidays(target.year, **settings)
         self._attr_is_on = target in holidays
+        anecdote = (
+            get_anecdote(target, holidays[target], **anecdote_settings(settings))
+            if target in holidays
+            else None
+        )
         self._attr_extra_state_attributes = {
             ATTR_HOLIDAY_NAME: holidays.get(target, "Aucun"),
             ATTR_DATE: target.strftime("%d:%m"),
+            ATTR_ANECDOTE: anecdote["fr"] if anecdote else None,
+            ATTR_ANECDOTE_EN: anecdote["en"] if anecdote else None,
         }
 
 

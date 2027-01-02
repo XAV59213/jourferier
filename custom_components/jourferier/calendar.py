@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
+from .anecdotes import anecdote_settings, get_anecdote
 from .const import (
     HOLIDAY_DESCRIPTIONS,
     get_device_info,
@@ -47,8 +48,10 @@ class JourFerieCalendar(CalendarEntity):
     def _generate_events_for_years(self, start_year: int, end_year: int) -> list[CalendarEvent]:
         """Générer les événements pour une plage d'années."""
         events = []
+        settings = holiday_settings_from_entry(self._config_entry)
+        anecdote_kwargs = anecdote_settings(settings)
         for year in range(start_year, end_year + 1):
-            holidays = get_holidays(year, **holiday_settings_from_entry(self._config_entry))
+            holidays = get_holidays(year, **settings)
             for holiday_date, name in holidays.items():
                 try:
                     event_date = datetime.combine(
@@ -57,6 +60,13 @@ class JourFerieCalendar(CalendarEntity):
                         tzinfo=dt_util.get_default_time_zone(),
                     )
                     description = HOLIDAY_DESCRIPTIONS.get(name, "")
+                    anecdote = get_anecdote(holiday_date, name, **anecdote_kwargs)
+                    if anecdote:
+                        description = (
+                            f"{description}\n\n{anecdote['fr']}"
+                            if description
+                            else anecdote["fr"]
+                        )
                     events.append(
                         CalendarEvent(
                             summary=name,

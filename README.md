@@ -38,21 +38,22 @@ Affichez si **aujourd’hui ou demain est un jour férié** via des capteurs et 
   - Prochain jour férié
   - Nombre de jours restants
   - Date du prochain pont potentiel
+  - Anecdote du jour férié (attributs `anecdote` et `anecdote_en`) et du prochain jour férié (`next_holiday_anecdote` et `next_holiday_anecdote_en`)
 
 - 🔀 **Binary sensor `binary_sensor.est_ferie`**
   - `on` = Aujourd’hui est un jour férié
   - `off` = Jour normal
-  - Attributs `holiday_name` et `date`
+  - Attributs `holiday_name`, `date` et anecdote du jour (`anecdote`, `anecdote_en`)
   - **Idéal pour bloquer réveils, alarmes, etc.**
 
 - 🔀 **Binary sensor `binary_sensor.demain_est_ferie`**
   - `on` = Demain est un jour férié
   - `off` = Demain est un jour normal
-  - Attributs `holiday_name` et `date` du lendemain
+  - Attributs `holiday_name`, `date` et anecdote du lendemain (`anecdote`, `anecdote_en`)
   - Utile pour préparer la veille (réveil, chauffage, poubelles…)
 
 - 📅 **Calendrier `calendar.jour_ferie_calendar`**
-  - Événements sur une journée complète pour chaque jour férié 
+  - Événements sur une journée complète pour chaque jour férié, avec l'anecdote dans la description
 
 - 🌍 **Choix du pays**
   - Jours fériés d’un pays supporté par la bibliothèque Python `holidays` (la même que Home Assistant)
@@ -169,7 +170,7 @@ L'intégration fournit sa propre carte (`custom:jour-ferie-card`), aucune instal
 la ressource `/jourferier/jour-ferie-card.js` est servie et ajoutée automatiquement aux ressources Lovelace.
 
 - Tableau de bord → **Modifier** → **Ajouter une carte** → **Jours fériés**
-- Éditeur visuel : choix du capteur (`sensor.jour_ferie` par défaut) et du titre
+- Éditeur visuel : choix du capteur (`sensor.jour_ferie` par défaut), du titre, de la langue des anecdotes (`fr` ou `en`) et de l'affichage des anecdotes
 
 Rendu : « Aujourd'hui, pas de jour férié. » (ou « Aujourd'hui, c'est **Noël**. ») puis
 « Le prochain jour férié est **Toussaint** dans **1 jour**. »
@@ -178,10 +179,33 @@ Rendu : « Aujourd'hui, pas de jour férié. » (ou « Aujourd'hui, c'est **Noë
 type: custom:jour-ferie-card
 entity: sensor.jour_ferie
 title: Jours fériés 🎉
+show_anecdote: true
+language: fr
 ```
 
 Si la carte n'apparaît pas : vider le cache du navigateur, ou ajouter à la main
 `/jourferier/jour-ferie-card.js` en **module JavaScript** (Paramètres → Tableaux de bord → Ressources).
+
+---
+
+## ✨ Anecdotes des jours fériés
+
+L'intégration associe une courte anecdote (origine, histoire, traditions) aux jours fériés :
+
+- les **11 jours fériés français**, ainsi que le **Vendredi Saint** et la **Saint Étienne** d'Alsace-Moselle ;
+- des fériés communs à de nombreux pays : Nouvel An, Épiphanie, Jeudi saint, Vendredi saint, Samedi saint, Pâques, lundi de Pâques, 1er mai, Ascension, Pentecôte, lundi de Pentecôte, Fête-Dieu, Assomption, Toussaint, 2 novembre, 11 novembre, Immaculée Conception, 24 décembre, Noël, 26 décembre (Saint Étienne ou Boxing Day) et Saint-Sylvestre.
+
+Chaque anecdote existe en français et en anglais. Pour la France, le jour férié est reconnu par sa date, quelle que soit la langue choisie pour les noms. Pour les autres pays, il est reconnu par son nom. Un jour férié sans anecdote laisse l'attribut vide, sans erreur.
+
+Les faits ont été vérifiés sur [Wikipédia en français](https://fr.wikipedia.org/wiki/F%C3%AAtes_et_jours_f%C3%A9ri%C3%A9s_en_France) et [service-public.fr](https://www.service-public.fr/particuliers/vosdroits/F2405) ; les sources de chaque anecdote sont indiquées dans `custom_components/jourferier/anecdotes.py`.
+
+Exemple, pour lire l'anecdote du prochain jour férié :
+
+```yaml
+type: markdown
+content: >
+  {{ state_attr('sensor.jour_ferie', 'next_holiday_anecdote') }}
+```
 
 ---
 
@@ -195,6 +219,10 @@ Si la carte n'apparaît pas : vider le cache du navigateur, ou ajouter à la mai
 | `next_holiday` | Nom du prochain jour férié                  |
 | `days_until`   | Nombre de jours restants jusqu’au prochain |
 | `prochain_pont_potentiel` | Date (`DD:MM`) du prochain jour ouvré entre deux jours de repos (week-end ou jour férié), ou `Aucun` |
+| `anecdote` | Anecdote (origine, histoire, traditions) du jour férié, en français, ou vide si aujourd'hui n'est pas férié ou si le férié n'a pas d'anecdote |
+| `anecdote_en` | Même anecdote, en anglais |
+| `next_holiday_anecdote` | Anecdote du prochain jour férié, en français, ou vide |
+| `next_holiday_anecdote_en` | Même anecdote, en anglais |
 
 ---
 

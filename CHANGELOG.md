@@ -1,5 +1,14 @@
 # Changelog
 
+## Non publié
+
+- Ajout d'une **anecdote** (origine, histoire, traditions) pour les jours fériés, sur le modèle de Phase de la Lune : les 11 jours fériés français ainsi que le Vendredi Saint et la Saint Étienne d'Alsace-Moselle, puis les fériés communs à de nombreux pays (Nouvel An, Épiphanie, Vendredi saint, Pâques, lundi de Pâques, 1er mai, Ascension, Pentecôte, Assomption, Toussaint, 11 novembre, Noël, 26 décembre…).
+- `sensor.jour_ferie` expose les attributs `anecdote` / `anecdote_en` (férié du jour) et `next_holiday_anecdote` / `next_holiday_anecdote_en` (prochain férié) ; `binary_sensor.est_ferie` et `binary_sensor.demain_est_ferie` exposent `anecdote` / `anecdote_en`. Un férié sans anecdote donne un attribut vide (`null`), sans erreur.
+- La carte Lovelace **Jours fériés** affiche les anecdotes, avec deux options : `show_anecdote` (vrai par défaut) et `language` (`fr` par défaut, ou `en`).
+- Le calendrier ajoute l'anecdote à la description de chaque événement.
+- Les faits ont été vérifiés sur Wikipédia en français et service-public.fr ; les sources sont indiquées dans `custom_components/jourferier/anecdotes.py`.
+- Tests ajoutés pour les anecdotes.
+
 ## 1.4.0 - 2027-01-02
 
 - Merci à @ardillon42 pour sa contribution ([PR #15](https://github.com/XAV59213/jourferier/pull/15)).

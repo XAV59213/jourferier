@@ -9,11 +9,16 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
+from .anecdotes import anecdote_settings, get_anecdote
 from .const import (
+    ATTR_ANECDOTE,
+    ATTR_ANECDOTE_EN,
     ATTR_DATE,
     ATTR_DAYS_UNTIL,
     ATTR_HOLIDAY_NAME,
     ATTR_NEXT_HOLIDAY,
+    ATTR_NEXT_HOLIDAY_ANECDOTE,
+    ATTR_NEXT_HOLIDAY_ANECDOTE_EN,
     ATTR_PROCHAIN_PONT_POTENTIEL,
     SENSOR_NAME,
     SENSOR_UNIQUE_ID,
@@ -58,12 +63,26 @@ class JourFerieSensor(SensorEntity):
         # Inclure aussi l'année suivante pour calcul anticipé
         all_holidays = {**holidays, **get_holidays(today.year + 1, **settings)}
         next_holiday = None
+        next_holiday_date = None
         days_until = None
         for holiday_date in sorted(all_holidays):
             if holiday_date > today:
                 next_holiday = all_holidays[holiday_date]
+                next_holiday_date = holiday_date
                 days_until = (holiday_date - today).days
                 break
+
+        anecdote_kwargs = anecdote_settings(settings)
+        today_anecdote = (
+            get_anecdote(today, today_holiday, **anecdote_kwargs)
+            if today_holiday
+            else None
+        )
+        next_anecdote = (
+            get_anecdote(next_holiday_date, next_holiday, **anecdote_kwargs)
+            if next_holiday
+            else None
+        )
 
         next_potential_bridge = get_next_potential_bridge(today, **settings)
 
@@ -76,5 +95,11 @@ class JourFerieSensor(SensorEntity):
                 next_potential_bridge.strftime("%d:%m")
                 if next_potential_bridge
                 else "aucun"
+            ),
+            ATTR_ANECDOTE: today_anecdote["fr"] if today_anecdote else None,
+            ATTR_ANECDOTE_EN: today_anecdote["en"] if today_anecdote else None,
+            ATTR_NEXT_HOLIDAY_ANECDOTE: next_anecdote["fr"] if next_anecdote else None,
+            ATTR_NEXT_HOLIDAY_ANECDOTE_EN: (
+                next_anecdote["en"] if next_anecdote else None
             ),
         }

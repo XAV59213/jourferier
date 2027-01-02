@@ -14,7 +14,8 @@
         "data": {
           "subdivision": "Subdivision (facultative)",
           "language": "Langue des noms de fêtes",
-          "alsace_moselle": "Inclure les jours fériés d'Alsace-Moselle (Vendredi Saint et Saint Étienne)"
+          "alsace_moselle": "Inclure les jours fériés d'Alsace-Moselle (Vendredi Saint et Saint Étienne)",
+          "native_country": "Pays natal (facultatif)"
         }
       }
     },
@@ -74,7 +75,8 @@
         "data": {
           "subdivision": "Subdivision (facultative)",
           "language": "Langue des noms de fêtes",
-          "alsace_moselle": "Inclure les jours fériés d'Alsace-Moselle (Vendredi Saint et Saint Étienne)"
+          "alsace_moselle": "Inclure les jours fériés d'Alsace-Moselle (Vendredi Saint et Saint Étienne)",
+          "native_country": "Pays natal (facultatif)"
         }
       }
     }

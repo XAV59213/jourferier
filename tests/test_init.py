@@ -26,9 +26,10 @@ async def test_migrate_entry_v1_to_v2() -> None:
     result = await async_migrate_entry(hass, entry)
 
     assert result is True
-    hass.config_entries.async_update_entry.assert_called_once()
-    kwargs = hass.config_entries.async_update_entry.call_args.kwargs
-    assert kwargs["version"] == 2
+    calls = hass.config_entries.async_update_entry.call_args_list
+    assert calls[0].kwargs["version"] == 2
+    kwargs = calls[0].kwargs
+    assert calls[-1].kwargs["version"] == 3
     assert kwargs["options"][CONF_COUNTRY] == DEFAULT_COUNTRY
     assert kwargs["options"][CONF_LANGUAGE] == "fr"
     assert kwargs["options"]["alsace_moselle"] is True

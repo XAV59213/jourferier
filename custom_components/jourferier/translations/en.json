@@ -14,7 +14,8 @@
         "data": {
           "subdivision": "Subdivision (optional)",
           "language": "Holiday names language",
-          "alsace_moselle": "Include Alsace-Moselle public holidays (Good Friday and St. Stephen's Day)"
+          "alsace_moselle": "Include Alsace-Moselle public holidays (Good Friday and St. Stephen's Day)",
+          "native_country": "Native country (optional)"
         }
       }
     },
@@ -74,7 +75,8 @@
         "data": {
           "subdivision": "Subdivision (optional)",
           "language": "Holiday names language",
-          "alsace_moselle": "Include Alsace-Moselle public holidays (Good Friday and St. Stephen's Day)"
+          "alsace_moselle": "Include Alsace-Moselle public holidays (Good Friday and St. Stephen's Day)",
+          "native_country": "Native country (optional)"
         }
       }
     }

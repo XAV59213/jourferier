@@ -10,11 +10,18 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .anecdotes import anecdote_settings, get_anecdote
+from .anecdotes import (
+    anecdote_settings,
+    country_flag,
+    country_language,
+    get_anecdote,
+    localize_anecdote,
+)
 from .const import (
     HOLIDAY_DESCRIPTIONS,
     get_device_info,
     get_holidays,
+    holiday_calc_settings,
     holiday_settings_from_entry,
 )
 
@@ -51,7 +58,7 @@ class JourFerieCalendar(CalendarEntity):
         settings = holiday_settings_from_entry(self._config_entry)
         anecdote_kwargs = anecdote_settings(settings)
         for year in range(start_year, end_year + 1):
-            holidays = get_holidays(year, **settings)
+            holidays = get_holidays(year, **holiday_calc_settings(settings))
             for holiday_date, name in holidays.items():
                 try:
                     event_date = datetime.combine(
@@ -77,6 +84,47 @@ class JourFerieCalendar(CalendarEntity):
                     )
                 except Exception as e:  # noqa: BLE001
                     _LOGGER.error("Erreur lors de la création de l'événement %s : %s", name, e)
+            native_country = settings.get("native_country")
+            if native_country and native_country != settings.get("country"):
+                native_settings = {
+                    "country": native_country,
+                    "subdiv": None,
+                    "language": None,
+                    "alsace_moselle": False,
+                }
+                flag = country_flag(native_country)
+                prefix = f"{flag} {native_country}".strip()
+                hass_language = getattr(
+                    getattr(getattr(self, "hass", None), "config", None),
+                    "language",
+                    None,
+                )
+                native_lang = country_language(native_country, hass_language)
+                for holiday_date, name in get_holidays(year, **native_settings).items():
+                    try:
+                        event_date = datetime.combine(
+                            holiday_date,
+                            datetime.min.time(),
+                            tzinfo=dt_util.get_default_time_zone(),
+                        )
+                        anecdote = get_anecdote(
+                            holiday_date, name, **anecdote_settings(native_settings)
+                        )
+                        description = localize_anecdote(anecdote, native_lang) or ""
+                        events.append(
+                            CalendarEvent(
+                                summary=f"{prefix} · {name}",
+                                description=description,
+                                start=event_date.replace(hour=0, minute=0),
+                                end=event_date.replace(hour=23, minute=59),
+                            )
+                        )
+                    except Exception as e:  # noqa: BLE001
+                        _LOGGER.error(
+                            "Erreur lors de la création de l'événement natal %s : %s",
+                            name,
+                            e,
+                        )
         return sorted(events, key=lambda x: x.start)
 
     @property

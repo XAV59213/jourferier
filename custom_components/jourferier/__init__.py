@@ -26,12 +26,14 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     Version 1 → 2 : le pays absent devient la France, l'option Alsace-Moselle
     déjà enregistrée est conservée, la langue des libellés FR est figée à
     « fr » pour garder les noms historiques.
+    Version 2 → 3 : ajout du pays natal facultatif ; absent = aucun.
     """
-    if entry.version > 2:
+    if entry.version > 3:
         _LOGGER.error("Version d'entrée inconnue : %s", entry.version)
         return False
 
-    if entry.version < 2:
+    version = entry.version
+    if version < 2:
         options = dict(entry.options)
         data = dict(entry.data)
         if CONF_COUNTRY not in options:
@@ -39,7 +41,14 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if options.get(CONF_COUNTRY) == DEFAULT_COUNTRY and CONF_LANGUAGE not in options:
             options[CONF_LANGUAGE] = "fr"
         hass.config_entries.async_update_entry(entry, data=data, options=options, version=2)
+        version = 2
         _LOGGER.info("Entrée %s migrée vers la version 2 (pays=%s)", entry.entry_id, options[CONF_COUNTRY])
+
+    if version < 3:
+        # Version 2 → 3 : le pays natal est facultatif. Une entrée existante
+        # n'en a pas, ce qui équivaut à « aucun » : rien n'est ajouté.
+        hass.config_entries.async_update_entry(entry, version=3)
+        _LOGGER.info("Entrée %s migrée vers la version 3 (pays natal : aucun)", entry.entry_id)
 
     return True
 

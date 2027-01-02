@@ -157,11 +157,11 @@ def test_common_holidays_in_other_countries(real_holidays) -> None:
 def test_french_only_and_ambiguous_holidays(real_holidays) -> None:
     """Pas d'anecdote française pour un autre pays, ni pour le Labor Day de septembre."""
     be = get_holidays(2026, country="BE", language="fr")
-    assert anecdote_key(date(2026, 7, 21), be[date(2026, 7, 21)], country="BE") is None
+    assert anecdote_key(date(2026, 7, 21), be[date(2026, 7, 21)], country="BE") == "be_national_day"
     us = get_holidays(2026, country="US")
     labor = date(2026, 9, 7)
     assert labor in us
-    assert get_anecdote(labor, us[labor], country="US") is None
+    assert anecdote_key(labor, us[labor], country="US") == "north_american_labor_day"
 
 
 def test_unknown_holiday_returns_none() -> None:

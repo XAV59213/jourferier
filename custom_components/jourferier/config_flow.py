@@ -22,6 +22,7 @@ from .const import (
     CONF_ALSACE_MOSELLE,
     CONF_COUNTRY,
     CONF_LANGUAGE,
+    CONF_NATIVE_COUNTRY,
     CONF_SUBDIVISION,
     DEFAULT_COUNTRY,
     DOMAIN,
@@ -60,8 +61,9 @@ def _details_schema(
     subdiv: str | None = None,
     language: str | None = None,
     alsace_moselle: bool = False,
+    native_country: str | None = None,
 ) -> vol.Schema:
-    """Schéma de la 2e étape (subdivision, langue, Alsace-Moselle si FR)."""
+    """Schéma de la 2e étape (subdivision, langue, Alsace-Moselle si FR, pays natal)."""
     schema: dict[Any, Any] = {}
     if options := get_subdivision_options(country):
         selector_options: list[SelectOptionDict] = [
@@ -95,6 +97,19 @@ def _details_schema(
     if country == DEFAULT_COUNTRY:
         schema[vol.Optional(CONF_ALSACE_MOSELLE, default=alsace_moselle)] = bool
 
+    countries = _supported_country_codes()
+    native_options: list[SelectOptionDict] = [
+        SelectOptionDict(value="", label="—"),
+        *(SelectOptionDict(value=code, label=code) for code in countries),
+    ]
+    default_native = native_country if native_country in countries else ""
+    schema[vol.Optional(CONF_NATIVE_COUNTRY, default=default_native)] = SelectSelector(
+        SelectSelectorConfig(
+            options=native_options,
+            mode=SelectSelectorMode.DROPDOWN,
+        )
+    )
+
     return vol.Schema(schema)
 
 
@@ -111,13 +126,16 @@ def _options_from_input(country: str, user_input: dict[str, Any]) -> dict[str, A
         options[CONF_SUBDIVISION] = subdiv
     if language:
         options[CONF_LANGUAGE] = language
+    native = user_input.get(CONF_NATIVE_COUNTRY) or None
+    if native:
+        options[CONF_NATIVE_COUNTRY] = native
     return options
 
 
 class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Gérer le flux de configuration."""
 
-    VERSION = 2
+    VERSION = 3
 
     def __init__(self) -> None:
         self._country: str = DEFAULT_COUNTRY
@@ -129,16 +147,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             self._country = user_input[CONF_COUNTRY]
-            details = await self.hass.async_add_executor_job(
-                _details_schema, self._country
-            )
-            if details.schema:
-                return await self.async_step_details()
-            return self.async_create_entry(
-                title="Jour Férié",
-                data={},
-                options=_options_from_input(self._country, {}),
-            )
+            return await self.async_step_details()
 
         schema = await self.hass.async_add_executor_job(
             _country_schema, DEFAULT_COUNTRY
@@ -219,6 +228,7 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                 subdiv=subdiv,
                 language=language,
                 alsace_moselle=alsace,
+                native_country=current.get("native_country"),
             )
 
         schema = await self.hass.async_add_executor_job(_schema)

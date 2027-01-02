@@ -14,7 +14,8 @@
         "data": {
           "subdivision": "Subdivisão (facultativa)",
           "language": "Língua dos nomes dos feriados",
-          "alsace_moselle": "Incluir os feriados de Alsace-Moselle (Sexta-feira Santa e Dia de Santo Estêvão)"
+          "alsace_moselle": "Incluir os feriados de Alsace-Moselle (Sexta-feira Santa e Dia de Santo Estêvão)",
+          "native_country": "País natal (opcional)"
         }
       }
     },
@@ -74,7 +75,8 @@
         "data": {
           "subdivision": "Subdivisão (facultativa)",
           "language": "Língua dos nomes dos feriados",
-          "alsace_moselle": "Incluir os feriados de Alsace-Moselle (Sexta-feira Santa e Dia de Santo Estêvão)"
+          "alsace_moselle": "Incluir os feriados de Alsace-Moselle (Sexta-feira Santa e Dia de Santo Estêvão)",
+          "native_country": "País natal (opcional)"
         }
       }
     }

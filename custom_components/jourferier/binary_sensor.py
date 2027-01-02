@@ -18,6 +18,7 @@ from .const import (
     DOMAIN,
     get_device_info,
     get_holidays,
+    holiday_calc_settings,
     holiday_settings_from_entry,
 )
 
@@ -46,7 +47,7 @@ class _HolidayBinarySensor(BinarySensorEntity):
     def update(self) -> None:
         target = dt_util.now().date() + timedelta(days=self._offset_days)
         settings = holiday_settings_from_entry(self._entry)
-        holidays = get_holidays(target.year, **settings)
+        holidays = get_holidays(target.year, **holiday_calc_settings(settings))
         self._attr_is_on = target in holidays
         anecdote = (
             get_anecdote(target, holidays[target], **anecdote_settings(settings))

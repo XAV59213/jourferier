@@ -25,7 +25,23 @@ from datetime import date, timedelta
 from functools import lru_cache
 from typing import Any
 
+from .anecdotes_countries import COUNTRY_ANECDOTES
+from .anecdotes_i18n import EXISTING_TRANSLATIONS
+
 _LOGGER = logging.getLogger(__name__)
+
+# Langues de l'interface prises en charge pour les anecdotes.
+ANECDOTE_LANGUAGES = ("fr", "en", "de", "es", "it", "nl", "pt")
+
+# Langue du pays, si elle fait partie des 7 langues de l'interface.
+COUNTRY_LANGUAGES: dict[str, str] = {
+    "FR": "fr", "MC": "fr", "LU": "fr",
+    "MA": "fr", "TN": "fr", "DZ": "fr", "SN": "fr", "CI": "fr",
+    "BE": "nl", "NL": "nl",
+    "DE": "de", "AT": "de", "CH": "de",
+    "ES": "es", "IT": "it", "PT": "pt",
+    "GB": "en", "IE": "en", "US": "en", "CA": "en",
+}
 
 ANECDOTES: dict[str, dict[str, Any]] = {
     "new_year": {
@@ -434,6 +450,10 @@ ANECDOTES: dict[str, dict[str, Any]] = {
     },
 }
 
+for _key, _texts in EXISTING_TRANSLATIONS.items():
+    if _key in ANECDOTES:
+        ANECDOTES[_key].update(_texts)
+
 # Fériés propres à la France : anecdote réservée au pays FR.
 _FR_ONLY = {"victory_1945", "french_national_day"}
 
@@ -466,6 +486,7 @@ _EN_NAMES: dict[str, str] = {
     "whit monday": "pentecost_monday",
     "corpus christi": "corpus_christi",
     "assumption day": "assumption",
+    "assumption of mary day": "assumption",
     "all saints' day": "all_saints",
     "all souls' day": "all_souls",
     "armistice day": "armistice_1918",
@@ -711,6 +732,40 @@ def _english_names(
         return None
 
 
+def _country_key(
+    day: date,
+    name: str,
+    country: str,
+    subdiv: str | None,
+    alsace_moselle: bool,
+) -> str | None:
+    """Anecdote propre au pays, reconnue par le nom anglais du férié."""
+    candidates = [
+        entry_key
+        for entry_key, entry in COUNTRY_ANECDOTES.items()
+        if country in entry["countries"]
+    ]
+    if not candidates:
+        return None
+    english = _english_names(
+        country, _effective_subdiv(country, subdiv, alsace_moselle), day.year
+    )
+    sources = []
+    if english and day in english:
+        sources.append(english[day])
+    sources.append(name)
+    for source in sources:
+        parts = _parts(source)
+        for entry_key in candidates:
+            names = COUNTRY_ANECDOTES[entry_key]["names"]
+            if any(part in names for part in parts):
+                # Le Labor Day nord-américain n'est reconnu qu'en septembre.
+                if entry_key == "north_american_labor_day" and day.month != 9:
+                    continue
+                return entry_key
+    return None
+
+
 def anecdote_key(
     day: date,
     name: str | None,
@@ -724,6 +779,10 @@ def anecdote_key(
         return None
     country = (country or "FR").upper()
     key: str | None = None
+    if country != "FR":
+        key = _country_key(day, name, country, subdiv, alsace_moselle)
+        if key is not None:
+            return key
     if country == "FR":
         key = _french_key(day)
         if key and not _french_name_consistent(name, key):
@@ -746,7 +805,9 @@ def anecdote_key(
             key = None
         if key == "armistice_1918" and (day.month, day.day) != (11, 11):
             key = None
-    return key if key in ANECDOTES else None
+    if key in ANECDOTES or key in COUNTRY_ANECDOTES:
+        return key
+    return None
 
 
 def get_anecdote(
@@ -757,7 +818,11 @@ def get_anecdote(
     subdiv: str | None = None,
     alsace_moselle: bool = False,
 ) -> dict[str, str] | None:
-    """Anecdote ``{"fr": ..., "en": ...}`` d'un férié, ou None."""
+    """Anecdote d'un férié, ``{"fr": ..., "en": ..., ...}``, ou None.
+
+    Les clés présentes sont les langues disponibles parmi
+    ``ANECDOTE_LANGUAGES``. ``fr`` et ``en`` sont toujours présentes.
+    """
     if day is None or not name:
         return None
     try:
@@ -773,8 +838,12 @@ def get_anecdote(
         return None
     if key is None:
         return None
-    entry = ANECDOTES[key]
-    return {"fr": entry["fr"], "en": entry["en"]}
+    entry = ANECDOTES.get(key) or COUNTRY_ANECDOTES[key]
+    return {
+        lang: entry[lang]
+        for lang in ANECDOTE_LANGUAGES
+        if isinstance(entry.get(lang), str)
+    }
 
 
 def anecdote_settings(settings: dict[str, Any]) -> dict[str, Any]:
@@ -784,3 +853,39 @@ def anecdote_settings(settings: dict[str, Any]) -> dict[str, Any]:
         "subdiv": settings.get("subdiv"),
         "alsace_moselle": bool(settings.get("alsace_moselle", False)),
     }
+
+
+def normalize_language(language: str | None) -> str | None:
+    """Ramener une langue Home Assistant (``de-DE``, ``pt-BR``…) à fr/en/de/es/it/nl/pt."""
+    if not language:
+        return None
+    primary = str(language).replace("-", "_").split("_")[0].lower()
+    return primary if primary in ANECDOTE_LANGUAGES else None
+
+
+def localize_anecdote(
+    anecdote: dict[str, str] | None, language: str | None
+) -> str | None:
+    """Texte de l'anecdote dans la langue demandée, sinon en anglais, sinon en français."""
+    if not anecdote:
+        return None
+    lang = normalize_language(language)
+    if lang and anecdote.get(lang):
+        return anecdote[lang]
+    return anecdote.get("en") or anecdote.get("fr")
+
+
+def country_language(country: str | None, fallback: str | None = None) -> str:
+    """Langue d'un pays si elle fait partie des 7 langues, sinon fr ou en."""
+    code = (country or "").upper()
+    if code in COUNTRY_LANGUAGES:
+        return COUNTRY_LANGUAGES[code]
+    return "en" if normalize_language(fallback) == "en" else "fr"
+
+
+def country_flag(country: str | None) -> str:
+    """Drapeau emoji d'un code pays ISO (ex. BE -> 🇧🇪)."""
+    code = (country or "").upper()
+    if len(code) != 2 or not code.isalpha():
+        return ""
+    return "".join(chr(0x1F1E6 + ord(ch) - ord("A")) for ch in code)

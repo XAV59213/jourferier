@@ -170,7 +170,7 @@ L'intégration fournit sa propre carte (`custom:jour-ferie-card`), aucune instal
 la ressource `/jourferier/jour-ferie-card.js` est servie et ajoutée automatiquement aux ressources Lovelace.
 
 - Tableau de bord → **Modifier** → **Ajouter une carte** → **Jours fériés**
-- Éditeur visuel : choix du capteur (`sensor.jour_ferie` par défaut), du titre, de la langue des anecdotes (`fr` ou `en`) et de l'affichage des anecdotes
+- Éditeur visuel : choix du capteur (`sensor.jour_ferie` par défaut), du titre, de la langue des anecdotes (`fr` par défaut, `en`, `de`, `es`, `it`, `nl`, `pt`, ou `auto` pour suivre la langue de Home Assistant) et de l'affichage des anecdotes
 
 Rendu : « Aujourd'hui, pas de jour férié. » (ou « Aujourd'hui, c'est **Noël**. ») puis
 « Le prochain jour férié est **Toussaint** dans **1 jour**. »
@@ -195,7 +195,43 @@ L'intégration associe une courte anecdote (origine, histoire, traditions) aux j
 - les **11 jours fériés français**, ainsi que le **Vendredi Saint** et la **Saint Étienne** d'Alsace-Moselle ;
 - des fériés communs à de nombreux pays : Nouvel An, Épiphanie, Jeudi saint, Vendredi saint, Samedi saint, Pâques, lundi de Pâques, 1er mai, Ascension, Pentecôte, lundi de Pentecôte, Fête-Dieu, Assomption, Toussaint, 2 novembre, 11 novembre, Immaculée Conception, 24 décembre, Noël, 26 décembre (Saint Étienne ou Boxing Day) et Saint-Sylvestre.
 
-Chaque anecdote existe en français et en anglais. Pour la France, le jour férié est reconnu par sa date, quelle que soit la langue choisie pour les noms. Pour les autres pays, il est reconnu par son nom. Un jour férié sans anecdote laisse l'attribut vide, sans erreur.
+Chaque anecdote existe en français et en anglais, et aussi en allemand, espagnol, italien, néerlandais et portugais. Les attributs `anecdote` et `anecdote_en` restent le français et l'anglais. La carte peut afficher les autres langues, et `auto` suit la langue de Home Assistant (repli : anglais, puis français).
+
+Des anecdotes propres à certains pays s'ajoutent, reconnues par le pays et le nom anglais du férié :
+
+| Pays | Anecdotes propres |
+|------|-------------------|
+| Belgique | Fête nationale (21 juillet) |
+| Suisse | Fête nationale (1er août), en allemand et en italien |
+| Luxembourg | Fête nationale (23 juin), Journée de l'Europe (9 mai) |
+| Monaco | Sainte Dévote (27 janvier), Fête du Prince (19 novembre) |
+| Allemagne | Jour de l'Unité allemande (3 octobre), en allemand |
+| Autriche | Fête nationale (26 octobre), en allemand |
+| Espagne | Fête nationale (12 octobre), Constitution (6 décembre), en espagnol |
+| Portugal | 25 avril, 10 juin, 5 octobre, 1er décembre, en portugais |
+| Italie | 25 avril, 2 juin, saint François (4 octobre), unité nationale, en italien |
+| Pays-Bas | Jour du Roi (27 avril), Libération (5 mai), en néerlandais |
+| Irlande | Saint Patrick (17 mars), Sainte Brigitte |
+| États-Unis | Martin Luther King, Washington, Memorial Day, Juneteenth, 4 juillet, Labor Day, Columbus Day, Veterans Day, Thanksgiving |
+| Canada | Fête du Canada (1er juillet), Labor Day, Action de grâce (selon la province) |
+| Maroc | Manifeste de l'indépendance, Nouvel An amazigh, fête du Trône, Révolution du Roi et du Peuple, Marche verte |
+| Tunisie | Indépendance, martyrs, République, Journée de la femme, Évacuation, Révolution |
+| Algérie | Nouvel An amazigh, Indépendance, Révolution |
+| Sénégal | Indépendance, Grand Magal de Touba |
+| Côte d'Ivoire | Indépendance, Journée nationale de la paix |
+
+Le Royaume-Uni n'a pas d'anecdote propre dans cette version. Au Maroc, le 18 novembre, le 14 août, le 21 août et le 31 octobre restent sans anecdote, faute de source vérifiée.
+
+### 🌍 Pays natal
+
+Dans la configuration et dans les options, une option facultative **Pays natal** peut être choisie en plus du pays de résidence (aucun par défaut). Quand elle est renseignée :
+
+- le calendrier ajoute les jours fériés du pays natal, avec le drapeau et le code du pays dans le titre ;
+- `sensor.jour_ferie` expose `native_country`, `next_native_holiday`, `next_native_holiday_date` et `next_native_holiday_anecdote` ;
+- l'anecdote du pays natal est dans la langue de ce pays si elle fait partie des 7 langues (fr, en, de, es, it, nl, pt), sinon en français, ou en anglais si Home Assistant est en anglais ;
+- les binary sensors restent basés sur le pays de résidence.
+
+Les entrées existantes sont migrées en version 3 sans pays natal, ce qui équivaut à aucun. Pour la France, le jour férié est reconnu par sa date, quelle que soit la langue choisie pour les noms. Pour les autres pays, il est reconnu par son nom. Un jour férié sans anecdote laisse l'attribut vide, sans erreur.
 
 Les faits ont été vérifiés sur [Wikipédia en français](https://fr.wikipedia.org/wiki/F%C3%AAtes_et_jours_f%C3%A9ri%C3%A9s_en_France) et [service-public.fr](https://www.service-public.fr/particuliers/vosdroits/F2405) ; les sources de chaque anecdote sont indiquées dans `custom_components/jourferier/anecdotes.py`.
 
@@ -223,6 +259,12 @@ content: >
 | `anecdote_en` | Même anecdote, en anglais |
 | `next_holiday_anecdote` | Anecdote du prochain jour férié, en français, ou vide |
 | `next_holiday_anecdote_en` | Même anecdote, en anglais |
+| `anecdote_translations` | Anecdote du jour dans les langues disponibles |
+| `next_holiday_anecdote_translations` | Anecdote du prochain jour férié dans les langues disponibles |
+| `native_country` | Pays natal choisi, seulement s'il est renseigné |
+| `next_native_holiday` | Prochain jour férié du pays natal |
+| `next_native_holiday_date` | Date (`AAAA-MM-JJ`) du prochain jour férié du pays natal |
+| `next_native_holiday_anecdote` | Anecdote de ce jour, dans la langue du pays natal si possible |
 
 ---
 

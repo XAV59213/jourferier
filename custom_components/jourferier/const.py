@@ -15,6 +15,7 @@ CONF_ALSACE_MOSELLE = "alsace_moselle"
 CONF_COUNTRY = "country"
 CONF_SUBDIVISION = "subdivision"
 CONF_LANGUAGE = "language"
+CONF_NATIVE_COUNTRY = "native_country"
 DEFAULT_COUNTRY = "FR"
 SENSOR_NAME = "Jour Férié"
 SENSOR_UNIQUE_ID = f"{DOMAIN}_sensor"
@@ -27,6 +28,12 @@ ATTR_ANECDOTE = "anecdote"
 ATTR_ANECDOTE_EN = "anecdote_en"
 ATTR_NEXT_HOLIDAY_ANECDOTE = "next_holiday_anecdote"
 ATTR_NEXT_HOLIDAY_ANECDOTE_EN = "next_holiday_anecdote_en"
+ATTR_ANECDOTE_TRANSLATIONS = "anecdote_translations"
+ATTR_NEXT_HOLIDAY_ANECDOTE_TRANSLATIONS = "next_holiday_anecdote_translations"
+ATTR_NATIVE_COUNTRY = "native_country"
+ATTR_NEXT_NATIVE_HOLIDAY = "next_native_holiday"
+ATTR_NEXT_NATIVE_HOLIDAY_DATE = "next_native_holiday_date"
+ATTR_NEXT_NATIVE_HOLIDAY_ANECDOTE = "next_native_holiday_anecdote"
 VERSION = "1.5.0"
 MANUFACTURER = "xav59213"
 DEVICE_MODEL = "Capteur jours fériés dynamique"
@@ -126,11 +133,24 @@ def holiday_settings_from_entry(entry: Any) -> dict[str, Any]:
     if language == "":
         language = None
     alsace = bool(options.get(CONF_ALSACE_MOSELLE, False))
+    native = options.get(CONF_NATIVE_COUNTRY, data.get(CONF_NATIVE_COUNTRY)) or None
+    if native == "":
+        native = None
     return {
         "country": country,
         "subdiv": subdiv,
         "language": language,
         "alsace_moselle": alsace,
+        "native_country": native,
+    }
+
+
+def holiday_calc_settings(settings: dict[str, Any]) -> dict[str, Any]:
+    """Réglages acceptés par get_holidays, sans le pays natal."""
+    return {
+        key: value
+        for key, value in settings.items()
+        if key != "native_country"
     }
 
 

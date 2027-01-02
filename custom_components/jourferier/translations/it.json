@@ -14,7 +14,8 @@
         "data": {
           "subdivision": "Suddivisione (facoltativa)",
           "language": "Lingua dei nomi delle festività",
-          "alsace_moselle": "Includi i giorni festivi di Alsace-Moselle (Venerdì Santo e Santo Stefano)"
+          "alsace_moselle": "Includi i giorni festivi di Alsace-Moselle (Venerdì Santo e Santo Stefano)",
+          "native_country": "Paese natale (facoltativo)"
         }
       }
     },
@@ -74,7 +75,8 @@
         "data": {
           "subdivision": "Suddivisione (facoltativa)",
           "language": "Lingua dei nomi delle festività",
-          "alsace_moselle": "Includi i giorni festivi di Alsace-Moselle (Venerdì Santo e Santo Stefano)"
+          "alsace_moselle": "Includi i giorni festivi di Alsace-Moselle (Venerdì Santo e Santo Stefano)",
+          "native_country": "Paese natale (facoltativo)"
         }
       }
     }

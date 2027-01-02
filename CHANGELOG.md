@@ -1,6 +1,6 @@
 # Changelog
 
-## Non publié
+## 1.5.0 - 2027-01-02
 
 - Ajout d'une **anecdote** (origine, histoire, traditions) pour les jours fériés, sur le modèle de Phase de la Lune : les 11 jours fériés français ainsi que le Vendredi Saint et la Saint Étienne d'Alsace-Moselle, puis les fériés communs à de nombreux pays (Nouvel An, Épiphanie, Vendredi saint, Pâques, lundi de Pâques, 1er mai, Ascension, Pentecôte, Assomption, Toussaint, 11 novembre, Noël, 26 décembre…).
 - `sensor.jour_ferie` expose les attributs `anecdote` / `anecdote_en` (férié du jour) et `next_holiday_anecdote` / `next_holiday_anecdote_en` (prochain férié) ; `binary_sensor.est_ferie` et `binary_sensor.demain_est_ferie` exposent `anecdote` / `anecdote_en`. Un férié sans anecdote donne un attribut vide (`null`), sans erreur.
